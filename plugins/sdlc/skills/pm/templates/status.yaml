@@ -1,8 +1,7 @@
 project: ""
 idea: ""
-state: running        # running | waiting_user | checkpoint | done
+state: running        # running | waiting_user | done
 waiting_for: ""
-handoff: ""           # set at a checkpoint: where things stand and what comes next
 phase: discovery      # discovery | features | done
 current_feature: ""
 trello:               # optional mirror of this file, see "Trello sync" in the PM skill

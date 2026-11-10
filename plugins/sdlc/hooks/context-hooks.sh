@@ -9,15 +9,11 @@ INPUT=$(cat)
 STATE=$(grep -m1 '^state:' "$STATUS" | awk '{print $2}' || true)
 SOURCE=$(printf '%s' "$INPUT" | grep -o '"source"[[:space:]]*:[[:space:]]*"[a-z]*"' | grep -o '"[a-z]*"$' | tr -d '"' || true)
 
-RESUME='Continue the SDLC project: invoke the sdlc:pm skill and resume from docs/project/status.yaml (read its handoff field first).'
-
 case "${1:-}" in
   session-start)
-    if [[ "$SOURCE" == "clear" && "$STATE" == "checkpoint" ]]; then
-      printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","initialUserMessage":"%s"}}\n' "$RESUME"
-    elif [[ "$SOURCE" == "compact" && "$STATE" == "running" ]]; then
+    if [[ "$SOURCE" == "compact" && "$STATE" == "running" ]]; then
       echo "The conversation was just compacted while the SDLC PM was running. Before doing anything else, invoke the sdlc:pm skill again to reload its instructions, re-read docs/project/status.yaml, and continue from the recorded phase. Do not rely on the compacted summary for state."
-    elif [[ "$STATE" == "checkpoint" || "$STATE" == "running" || "$STATE" == "waiting_user" ]]; then
+    elif [[ "$STATE" == "running" || "$STATE" == "waiting_user" ]]; then
       echo "An SDLC project is in progress in docs/project/ (state: $STATE). If the user asks to continue, invoke the sdlc:pm skill."
     fi
     ;;
