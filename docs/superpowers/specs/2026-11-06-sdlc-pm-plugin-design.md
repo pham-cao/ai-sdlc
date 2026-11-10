@@ -57,6 +57,14 @@ docs/project/specs/<feature>/requirements.md, design.md, tasks.md
 
 The hook does nothing unless `docs/project/status.yaml` exists with `state: running`. It blocks a stop only when `status.yaml` has changed since the last block, so a PM that stops without making progress is allowed to stop. This prevents endless loops.
 
+## Context management
+
+The PM's main session spans the whole project, so it would grow with every feature. Three measures keep it small:
+
+- The PM never reads specs, code or logs itself; it passes paths to subagents and keeps only their short returns.
+- Checkpoints: after the backlog is approved and after each feature's PR, the PM archives the feature to `history.md`, shrinks its status entry, writes `handoff`, sets `state: checkpoint` and stops. The user types `/clear`; `hooks/context-hooks.sh` (SessionStart, source `clear`) returns `initialUserMessage` so the PM resumes automatically. Hooks cannot run `/clear` themselves, so this one keystroke stays with the user.
+- Compaction: the PreCompact hook asks for a minimal summary, and after compaction the SessionStart hook (source `compact`) tells the PM to reload its skill and status from files.
+
 ## Out of scope for now
 
 Jira and Confluence sync (Trello is the interim board), headless CI runs, parallel task execution.

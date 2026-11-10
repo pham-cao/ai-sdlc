@@ -80,6 +80,7 @@ How the pieces fit together:
 - **Agents talk through files, never through chat.** `status.yaml` is the single source of truth. A dispatch tells each agent exactly which files to read and write, so the PM can stop at any time and resume later with `/sdlc:pm`.
 - **Skills give each role its method.** The UX Designer and Frontend Developer use design skills; QA and its specialists use ISTQB and test automation skills. Required skills are enforced: agents report `skills_used` and the PM sends work back when one is missing.
 - **MCP servers connect to the outside world.** Context7 for current library documentation, Playwright for a real headless browser, and Trello as an optional board the whole team can watch.
+- **Context is reset between features.** Subagents already start fresh, but the PM's own session would grow with every feature. At each checkpoint (backlog approved, each feature's PR opened) the PM archives the finished feature, writes a short `handoff`, and stops. You type `/clear`; a `SessionStart` hook sees the checkpoint and resumes the PM automatically in a clean session. A `PreCompact` hook keeps automatic compaction summaries short, and after a compaction the PM reloads its instructions and state from files.
 - **The Stop hook keeps the loop going.** While `state: running`, it stops the PM from ending its turn early, but only if `status.yaml` changed since the last push, so a stuck PM is allowed to stop.
 
 ## Workflow
@@ -135,6 +136,7 @@ flowchart LR
 | `sdlc:qa-test-refactor` | QA specialist: removes duplication and brittleness without changing coverage |
 | `sdlc:reviewer` | Reviewer: correctness, security, scope and fit with the approved design |
 | Stop hook | Keeps the PM working while `state: running` |
+| SessionStart and PreCompact hooks | Resume the PM after `/clear` at a checkpoint; keep compaction summaries short and reload state after one |
 | Context7 MCP | Current library docs for Architect, BE, FE and QA |
 | Playwright MCP | Headless browser for UX, FE, QA and the QA specialists |
 | Trello MCP (official) | Optional live board: each role moves its own task cards |
@@ -193,6 +195,8 @@ In your project repo:
 /sdlc:pm A web app for employees to book meeting rooms
 ```
 
+When a feature is finished the PM says so and asks you to type `/clear`. Do it: the next feature starts in a clean context and the PM resumes on its own, so tokens are not spent carrying old features around. If you prefer to stay in the same session, say "continue" instead.
+
 Run `/sdlc:pm` with no arguments to resume, or ask "status?" for a summary of the current phase, tasks done, blocked items and what the PM needs from you.
 
 To review a UX prototype, open `docs/project/specs/<feature>/ux/index.html` in a browser and click through it. Ask for changes as often as you like; backend and frontend work starts only after you approve it.
@@ -207,7 +211,8 @@ Tips:
 
 ```
 docs/project/
-  status.yaml           single source of truth for progress
+  status.yaml           single source of truth for progress, plus the handoff note at a checkpoint
+  history.md            one line per finished feature
   decisions.md          append-only decision log
   backlog.md            features in priority order
   design-system.md      design system rules, created by the UX Designer
@@ -242,7 +247,7 @@ plugins/sdlc/
   .claude-plugin/plugin.json      manifest, version and dependencies
   skills/pm/                      PM skill and status templates
   agents/                         the 13 agents
-  hooks/                          Stop hook and its self test
+  hooks/                          Stop, SessionStart and PreCompact hooks with self tests
   .mcp.json                       Context7, Playwright and Trello
   NOTICE.md                       third party licenses
 docs/superpowers/specs/           design document for this plugin
@@ -252,6 +257,7 @@ docs/superpowers/specs/           design document for this plugin
 
 ```bash
 bash plugins/sdlc/hooks/test-stop-guard.sh
+bash plugins/sdlc/hooks/test-context-hooks.sh
 claude plugin validate .
 claude plugin validate plugins/sdlc
 claude --plugin-dir ./plugins/sdlc   # dependencies must already be installed from the marketplace

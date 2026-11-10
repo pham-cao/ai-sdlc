@@ -1,7 +1,8 @@
 project: ""
 idea: ""
-state: running        # running | waiting_user | done
+state: running        # running | waiting_user | checkpoint | done
 waiting_for: ""
+handoff: ""           # set at a checkpoint: where things stand and what comes next
 phase: discovery      # discovery | features | done
 current_feature: ""
 trello:               # optional mirror of this file, see "Trello sync" in the PM skill
@@ -11,7 +12,7 @@ trello:               # optional mirror of this file, see "Trello sync" in the P
 features: []
 # - slug: user-login
 #   phase: requirements   # requirements | ux | design | test-design | build | test-report | release | done
-#   has_ui: true
+#   has_ui: true          # done features are reduced to {slug, phase: done, pr} and logged in history.md
 #   pr: ""
 #   trello_card: ""     # card id
 #   tasks:
