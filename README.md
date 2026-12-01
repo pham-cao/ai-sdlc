@@ -245,13 +245,113 @@ plugins/sdlc/
   .claude-plugin/plugin.json      manifest, version and dependencies
   skills/pm/                      PM skill and status templates
   agents/                         the 13 agents
-  hooks/                          Stop, SessionStart and PreCompact hooks with self tests
+  hooks/                          Claude Code lifecycle hooks and usage capture
+  agent-tui/                      Rust terminal monitor and Night Shift web dashboard
   .mcp.json                       Context7, Playwright and Trello
   NOTICE.md                       third party licenses
 docs/superpowers/specs/           design document for this plugin
 ```
 
 ## Develop and test
+
+### Night Shift web dashboard
+
+Night Shift is a local PM dashboard for an SDLC project. It shows approval
+requests, progress counters, agents, usage, the feature pipeline, task
+dependencies, and the project decision log.
+
+From the `ai-sdlc` checkout, start the dashboard and open
+`http://127.0.0.1:8765` in your browser.
+
+```bash
+cargo run --manifest-path plugins/sdlc/agent-tui/Cargo.toml -- --web
+```
+
+1. Click **Chọn repo**, browse to the project or enter its absolute path,
+   then click **Dùng repo này**. Night Shift reads the selected project's
+   `docs/project/status.yaml`.
+2. Click a feature to inspect its workflow and task graph. Click a task to
+   see its owner, prerequisites, failed attempts, and recorded bugs.
+   Animated lines show dependencies around running tasks. The three marks
+   under each task count recorded QA or review failures. At three failures,
+   the PM marks the task as blocked.
+3. Click **>_ /sdlc:pm** to open an interactive terminal at the selected
+   repo. Start Claude Code there and run `/sdlc:pm`. Answer approval requests
+   in Claude Code.
+
+For live agent activity, start Claude Code in the selected project with a
+copy of `sdlc` that includes the `SubagentStart` and `SubagentStop` hooks.
+To use this checkout with the plugin dependencies already installed:
+
+```bash
+claude --plugin-dir "$HOME/src/tools/ai-sdlc/plugins/sdlc"
+```
+
+Running agents are highlighted in red. The browser checks for updates about
+every 650 ms. Closing the embedded terminal, switching repositories, or
+restarting the dashboard ends its shell session.
+
+**Usage & Context Manager** shows context token counts from the latest
+recorded Claude Code response. It also shows the 5-hour and 7-day percentages
+and reset times when Claude Code reports them. To enable limit reporting,
+run this command once from the project repo. It preserves an unrelated
+status line if one is already configured.
+
+```bash
+python3 "$HOME/src/tools/ai-sdlc/plugins/sdlc/hooks/usage-statusline.py" --enable .
+```
+
+The status line reads Claude Code's figures about every 15 seconds. Polling
+displays the latest figures Claude Code has received. Missing or expired
+limits are shown as `—`. Usage snapshots are stored locally per Claude
+session and process.
+
+### Agent manager
+
+Run the Rust terminal interface from this checkout:
+
+```bash
+cargo run --manifest-path plugins/sdlc/agent-tui/Cargo.toml
+```
+
+Wider terminals show a grid of agent cards with model, tool, and skill counts.
+Narrow terminals show a compact list. Enter `/qa` to filter by name. Enter `j` or `k` to move the selection, then press
+Enter or enter a result number to open its details. In the detail view, enter
+`e` to edit the Markdown file or press Enter on an empty line to go back. Use `/` to clear the filter, `r` to reload,
+and `q` to quit. Set `VISUAL` or `EDITOR` to an editor executable that waits
+until you finish editing. The default is `vi`.
+
+To manage another plugin checkout, append `-- /path/to/plugins/sdlc/agents`
+to the Cargo command. Run the manager's tests with
+`cargo test --manifest-path plugins/sdlc/agent-tui/Cargo.toml`.
+
+For live activity, start Claude Code with the updated `sdlc` plugin in
+your project directory. In a second terminal, switch to the same directory
+and run the manager with the checkout's absolute manifest path:
+
+```bash
+cargo run --manifest-path /path/to/ai-sdlc/plugins/sdlc/agent-tui/Cargo.toml
+```
+
+The terminal monitor checks for changes every 250 ms while waiting for input. `RUN` counts
+active instances of a role, and `END` counts finished instances in open
+Claude Code sessions. A normal session exit clears its activity. Lifecycle
+hooks store only agent identifiers and status in
+`.claude/sdlc-activity.local/`.
+
+Press `m` then Enter to open the task monitor. It reads
+`docs/project/status.yaml` in the current project and follows the PM's
+current feature. The Night Shift monitor shows the PM pipeline, approval requests,
+and a live task graph. The graph flows left to right on wider terminals
+and top to bottom on compact ones. The IDs on each card list its prerequisites,
+including those on other pages. Narrow terminals show a compact dependency
+view. The graph refreshes automatically and shows
+`TODO`, `DOING`, `DONE`, and `BLOCKED` with per-feature totals.
+Enter a task ID such as `T2` to open its details.
+Use `[` and `]` to browse features, `n` and `p` to page through tasks,
+`f` to follow the PM again, and `m` to return to agents.
+
+### Plugin validation
 
 ```bash
 bash plugins/sdlc/hooks/test-stop-guard.sh
