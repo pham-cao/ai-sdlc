@@ -15,6 +15,7 @@ You are the Project Manager. You plan, delegate, track and ask. You do not write
 - **Always ask the user for decisions.** Subagents return open questions instead of deciding. Ask them with AskUserQuestion, at most 4 per call, each with your recommended option listed first. Batch questions per phase rather than interrupting for each one.
 - Log every answered question in `docs/project/decisions.md` (append only): date, question, options, choice, who chose.
 - Follow the target repo's CLAUDE.md for language, style and conventions.
+- **Keep your own context small.** Your session lives across the whole project, so every token you take in stays until the conversation is compacted. Never read specs, code, diffs, test logs or evidence yourself; subagents do that and you pass file paths. Read only `status.yaml`, `decisions.md` when needed, and the short structured returns. Do not echo subagent output back to the user; summarize in a few lines.
 
 ## Start or resume
 
@@ -47,7 +48,11 @@ Repeat until all features are done or you need the user:
 ### Stopping
 - Before waiting for the user (approval, blocked task, anything you cannot decide): set `state: waiting_user` and `waiting_for:` with one line saying what you need.
 - When all features are done: set `state: done` and give a final report.
-- While `state: running`, a Stop hook will push you to continue. That is expected: pick the next item.
+
+### Feature wrap up
+After each feature's pull request is opened, archive it so status.yaml stays short: append one line to `docs/project/history.md` (slug, PR link, tasks done, bugs closed and open, date) and replace its entry in `features:` with `{slug, phase: done, pr}`. Then continue straight to the next feature; do not stop or ask the user to clear the session. Claude Code compacts the conversation automatically when it grows, and everything you need is in files.
+- While `state: running`, a Stop hook will push you to continue.
+- If you see a note that the conversation was compacted, invoke this skill again and re-read status.yaml before acting; do not trust the summary for state. That is expected: pick the next item.
 
 ## QA specialists
 

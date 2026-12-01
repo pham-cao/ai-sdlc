@@ -57,6 +57,16 @@ docs/project/specs/<feature>/requirements.md, design.md, tasks.md
 
 The hook does nothing unless `docs/project/status.yaml` exists with `state: running`. It blocks a stop only when `status.yaml` has changed since the last block, so a PM that stops without making progress is allowed to stop. This prevents endless loops.
 
+## Context management
+
+The PM's main session spans the whole project. The goal is minimal human supervision, so context is managed without asking the user to run `/clear`:
+
+- The PM never reads specs, code or logs itself; it passes paths to subagents and keeps only their short returns.
+- After each feature's PR, the PM archives the feature to `history.md` and shrinks its status entry, then continues to the next feature without stopping.
+- Claude Code compacts the session automatically. The PreCompact hook asks for a minimal summary; after compaction the SessionStart hook (source `compact`) tells the PM to reload its skill and status from files.
+
+Considered and not chosen for now: a checkpoint where the user types `/clear` (one action per feature), and a headless outer loop running `claude -p` per step with asynchronous approvals through Trello (cleanest context, but questions can no longer be asked inline).
+
 ## Out of scope for now
 
 Jira and Confluence sync (Trello is the interim board), headless CI runs, parallel task execution.
