@@ -6,6 +6,12 @@ GEM's Claude Code plugin marketplace for AI-assisted software delivery.
 
 `sdlc` turns Claude Code into a delivery team. A Project Manager agent takes a project from idea to pull request: it plans the work, hands each piece to a specialist agent, tracks progress in plain files inside your repo, and asks you whenever a decision is needed. You approve the backlog, every requirement set, every UX prototype, every technical design and every pull request; the agents do the rest.
 
+## Night Shift demo
+
+![Night Shift dashboard showing running agents, Claude usage, the PM workflow, and the task dependency graph](docs/images/night-shift-monitor.png)
+
+The screenshot shows a sample meeting-room project. [Run Night Shift locally](#night-shift-web-dashboard).
+
 ## Architecture
 
 ```mermaid
