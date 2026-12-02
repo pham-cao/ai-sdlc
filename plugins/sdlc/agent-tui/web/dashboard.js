@@ -27,6 +27,7 @@ function layoutTasks(tasks, agents) {
 function dashboardValues(snapshot, selection, actions) {
   const accent = "#ff6a3d", completed = "#b26b50", W = "#e8e8e6", M = "#9a9a96", D = "#1c1c1c";
   const project = snapshot.project ?? {};
+  const codex = project.runtime === "codex";
   const phaseIndex = {discovery:0, requirements:2, ux:4, design:6, "test-design":8, build:9, "test-report":12, release:13, done:16};
   const TASKS = Object.fromEntries((project.features ?? []).map(feature => [feature.slug, layoutTasks(feature.tasks, snapshot.agents ?? [])]));
   const FEATS = (project.features ?? []).map(feature => {
@@ -85,7 +86,7 @@ function dashboardValues(snapshot, selection, actions) {
       else if (st === 'skip') { box = 'border: 1px dashed #262626; background: #0a0a0a;'; ink = '#6f6f6c'; tag = 'bỏ qua'; }
       else { box = 'border: 1px dashed #3a3a38; background: #0a0a0a;'; ink = '#b4b4b0'; tag = s.gate ? 'cổng duyệt' : 'chưa tới'; }
       return {
-        state: st, label: s.label, who: s.gate ? 'người duyệt: bạn' : s.who, tag: tag, box: box, ink: ink, sink: sink,
+        state: st, label: s.label, who: s.gate ? 'người duyệt: bạn' : codex ? s.who.replace(/sdlc:([a-z]+)/g, 'sdlc_$1') : s.who, tag: tag, box: box, ink: ink, sink: sink,
         glyph: s.gate ? '◆' : String(i + 1).padStart(2, '0'),
         gc: s.gate ? (st === 'active' ? '#080808' : accent) : sink,
         strike: st === 'skip' ? 'line-through' : 'none',
@@ -238,18 +239,12 @@ function dashboardValues(snapshot, selection, actions) {
   const blocked = all.filter(t => t.state === "blocked");
   const doing = all.filter(t => t.state === "doing");
   const waiting = project.state === "waiting_user";
-  const decisions = (snapshot.decisions ?? "").replace(/<!--[\s\S]*?-->/g, "").split(/^## /m).slice(1).map(entry => {
-    const [heading, ...lines] = entry.trim().split("\n");
-    const match = /^(\d{4}-\d{2}-\d{2}):\s*(.*)$/.exec(heading);
-    const choice = lines.find(line => line.startsWith("Choice:"))?.slice(7).trim() ?? "";
-    return {date:match?.[1] ?? "", q:match?.[2] ?? heading, choice, by:/\(by ([^)]+)\)/.exec(choice)?.[1] ?? "—"};
-  }).reverse();
   const asks = [{
     kind:waiting ? "CHỜ PHẢN HỒI" : "PM",
     where:project.current ?? "",
     title:waiting ? (project.waiting || "PM đang chờ phản hồi trong Claude Code") :
       snapshot.found ? "Không có yêu cầu đang chờ" : "Chưa tìm thấy docs/project/status.yaml",
-    detail:waiting ? "Trả lời PM trong phiên Claude Code." : "",
+    detail:waiting ? (codex ? "Trả lời PM trong phiên Codex." : "Trả lời PM trong phiên Claude Code.") : "",
     opts:[]
   }];
   const kpis = [
@@ -258,14 +253,13 @@ function dashboardValues(snapshot, selection, actions) {
     {label:"chờ bạn", v:waiting ? 1 : 0, sub:"yêu cầu PM", c:accent},
     {label:"chưa làm", v:all.filter(t=>t.state==="todo").length, sub:"task trong kế hoạch", c:W},
     {label:"bị chặn", v:blocked.length, sub:"task cần xử lý", c:accent},
-    {label:"decisions", v:decisions.length, sub:"decisions.md", c:W},
   ];
   const roles = snapshot.agents ?? [];
   const agents = roles.map(agent => {
     const running = agent.activity.startsWith("RUN");
     const finished = agent.activity.startsWith("END");
     return {
-      name: "sdlc:" + agent.name,
+      name: codex ? "sdlc_" + agent.name.replaceAll("-", "_") : "sdlc:" + agent.name,
       role: agent.model || "—",
       status: running ? "running" : finished ? "finished" : "idle",
       state: running ? agent.activity.replace("RUN", "ĐANG CHẠY")
@@ -295,7 +289,7 @@ function dashboardValues(snapshot, selection, actions) {
       label, available, percent:available ? window.used_percentage : "",
       usage:available ? percent.format(window.used_percentage) + "%" : "—",
       detail:available ? (resetDate ? "Reset " + resetDate.toLocaleString("vi-VN") : "Đã sử dụng")
-        : "Chưa có số liệu cho phiên này"
+        : codex ? "Codex chưa cung cấp cho Night Shift" : "Chưa có số liệu cho phiên này"
     };
   });
   const usageTime = usage?.timestamp ? new Date(usage.timestamp).toLocaleTimeString("vi-VN") : "";
@@ -303,16 +297,17 @@ function dashboardValues(snapshot, selection, actions) {
     ? "Context window " + percent.format(limits.context_percentage) + "%" : "";
   const contextMeta = usage
     ? [usage.model, "Lần gọi mới nhất", usageTime, "Input mới: " + tokenCount.format(usage.input), contextLoad].filter(Boolean).join(" · ")
-    : context.session ? "Chưa có token usage trong context hiện tại." : "Chưa có transcript Claude Code cho repo.";
+    : context.session ? "Chưa có token usage trong context hiện tại."
+    : codex ? "Chờ dữ liệu token từ Codex." : "Chưa có transcript Claude Code cho repo.";
   return {
     accent, completed, asks, kpis, feat, task, loop, buildTask, pNodes, pEdges, pFlows, pLabels, features,
-    tNodes, tEdges, tFlows, agents, decisions:decisions.slice(0,8),
+    pmCommand:codex ? "$SDLC-PM · CODEX" : "/SDLC:PM · DELIVERY",
+    tNodes, tEdges, tFlows, agents,
     graphWidth, graphHeight, repo:snapshot.repo || "—", phase:project.phase || "—",
     current:project.current || "—", state:project.state || "—",
     updated:snapshot.updated ? "status.yaml · "+new Date(snapshot.updated*1000).toLocaleTimeString("vi-VN") : "status.yaml · —",
     waitingCount:waiting ? "1 việc cần bạn quyết" : "0 việc cần bạn quyết", featureCount:FEATS.length,
     agentSummary:roles.filter(agent=>agent.activity.startsWith("RUN")).length+" đang chạy",
-    decisionCount:decisions.length,
     contextLabel:context.session ? "Phiên " + context.session.slice(0, 8) : "Chưa có dữ liệu",
     limitsUpdated:limits?.updated_at ? "Usage cập nhật " + new Date(limits.updated_at * 1000).toLocaleTimeString("vi-VN") : "",
     contextMeta, tokenStats, hasUsage:!!usage,

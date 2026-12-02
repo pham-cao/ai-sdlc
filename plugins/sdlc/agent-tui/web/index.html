@@ -99,7 +99,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Night Shift · SDLC PM</title><link rel="stylesheet" href="/xterm.css"><style>/* cyrillic-ext */
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Night Shift · SDLC PM</title><style>/* cyrillic-ext */
 /* cyrillic */
 /* greek */
 /* vietnamese */
@@ -207,7 +207,6 @@ button{font-family:inherit}
 </style><style>
 body {color:#e8e8e6;font-family:'JetBrains Mono',ui-monospace,monospace}
 .repo-button, dialog button {border:1px solid #3a3a38;background:#0c0c0c;color:inherit;padding:5px 9px;cursor:pointer}
-.embedded-terminal {height:400px;box-sizing:border-box;padding:0 4px;overflow:hidden}
 .repo-button:disabled {opacity:.45;cursor:default}
 .repo-button:hover, dialog button:hover, tbody tr:hover {color:#ff6a3d}
 button:focus-visible, [tabindex]:focus-visible {outline:2px solid #e8e8e6;outline-offset:2px}
@@ -219,12 +218,15 @@ dialog input {min-width:0;flex:1;background:#080808;border:1px solid #3a3a38;col
 #repo-folders button {text-align:left}
 #repo-error {color:#ff6a3d}
 #choose-repo:disabled {opacity:.45;cursor:default}
-.ns-overview,.ns-agent-usage {display:grid;gap:12px;padding:12px;min-width:0;border:1px solid #262626;background:#0a0a0a}
+.ns-overview,.ns-backlog-usage {display:grid;gap:12px;padding:12px;min-width:0;border:1px solid #262626;background:#0a0a0a}
 .ns-overview {grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
-.ns-agent-usage {grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
+.ns-backlog-usage,.ns-agent-task {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start;gap:14px}
+.ns-agent-task {grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 .ns-agents {min-width:0;border:1px solid #262626;background:#0a0a0a}
 .ns-waiting {min-width:0;overflow-wrap:anywhere}
-.ns-kpis {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-width:0;overflow-wrap:anywhere}
+.ns-kpis {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;min-width:0;overflow-wrap:anywhere}
+.ns-kpis > div {grid-column:span 2}
+.ns-kpis > div:nth-last-child(-n+2) {grid-column:span 3}
 .ns-agents-header {display:flex;justify-content:space-between;gap:8px;padding:12px;background:#0a0a0a;border-bottom:1px solid #262626;text-transform:uppercase;letter-spacing:.06em;font-size:10px}
 .ns-agents-header span,.ns-agent-name span {color:#9a9a96}
 .ns-agent-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
@@ -247,8 +249,11 @@ dialog input {min-width:0;flex:1;background:#080808;border:1px solid #3a3a38;col
 .ns-usage-window header {display:flex;gap:4px;flex-wrap:wrap;justify-content:space-between}
 .ns-usage-window strong {color:#ff6a3d}
 .ns-usage-window progress {width:100%;height:5px;accent-color:#ff6a3d}
+@media(max-width:900px) {
+  .ns-backlog-usage,.ns-agent-task {grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:680px) {
-  .ns-overview,.ns-agent-usage {grid-template-columns:minmax(0,1fr)}
+  .ns-overview {grid-template-columns:minmax(0,1fr)}
 }
 [hidden] {display:none !important}
 @media(prefers-reduced-motion:reduce){.ns-flow,.ns-task-flow,.ns-pulse,.ns-cursor{animation:none!important}}
@@ -274,7 +279,7 @@ dialog input {min-width:0;flex:1;background:#080808;border:1px solid #3a3a38;col
 </div>
 <div style="display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.18em">
 <span class="ns-pulse" style="width: 8px; height: 8px; background: {{accent}}; display: inline-block"></span>
-<span>/SDLC:PM · DELIVERY</span>
+<span>{{pmCommand}}</span>
 </div>
 <div style="display: flex; gap: 14px; align-items: center; color: #9a9a96">
 <span>state</span>
@@ -318,24 +323,42 @@ dialog input {min-width:0;flex:1;background:#080808;border:1px solid #3a3a38;col
 </section>
 </section>
 
-<section class="ns-agent-usage" aria-label="Agents và usage">
-<aside class="ns-agents" aria-label="Agents">
-  <div class="ns-agents-header">
-    <b>Agents</b>
-    <span>{{agentSummary}}</span>
-  </div>
-  <div class="ns-agent-list">
-    <sc-for list="{{agents}}" as="a">
-      <article class="ns-agent-card" data-agent-state="{{a.status}}">
-        <div class="ns-agent-name">
-          <b>{{a.name}}</b>
-          <span>{{a.role}}</span>
-        </div>
-        <span class="ns-agent-badge">{{a.state}}</span>
-      </article>
-    </sc-for>
-  </div>
-</aside>
+<section class="ns-backlog-usage" aria-label="Backlog và usage">
+<section aria-label="Backlog" style="min-width:0; border:1px solid #262626">
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #262626; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em">
+<span style="font-weight: 700; font-size: 11px">backlog.md</span>
+<span style="color: #9a9a96">{{featureCount}} features · theo ưu tiên</span>
+</div>
+<div style="overflow-x: auto">
+<sc-raw-table style="width: 100%; min-width: 520px; border-collapse: collapse; font-size: 11px">
+<sc-raw-thead>
+<sc-raw-tr style="color: #9a9a96; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; text-align: left">
+<sc-raw-th style="padding: 8px 14px; font-weight: 500">#</sc-raw-th>
+<sc-raw-th style="padding: 8px 6px; font-weight: 500">feature</sc-raw-th>
+<sc-raw-th style="padding: 8px 6px; font-weight: 500">phase</sc-raw-th>
+<sc-raw-th style="padding: 8px 6px; font-weight: 500; width: 130px">tiến độ</sc-raw-th>
+<sc-raw-th style="padding: 8px 6px; font-weight: 500">tasks</sc-raw-th>
+<sc-raw-th style="padding: 8px 14px 8px 6px; font-weight: 500">PR</sc-raw-th>
+</sc-raw-tr>
+</sc-raw-thead>
+<sc-raw-tbody>
+<sc-for list="{{features}}" as="f" hint-placeholder-count="5">
+<sc-raw-tr sc-camel-on-click="{{f.pick}}" style="cursor: pointer; border-top: 1px solid #1c1c1c; background: {{f.bg}}">
+<sc-raw-td style="padding: 10px 14px; color: #9a9a96">{{f.n}}</sc-raw-td>
+<sc-raw-td style="padding: 10px 6px">
+<button type="button" sc-camel-on-click="{{f.pick}}" style="background: none; border: 0; padding: 0; color: {{f.ink}}; font-size: 11px; font-weight: 700; cursor: pointer; text-align: left">{{f.slug}}</button>
+<div style="color: #9a9a96; font-size: 9px; margin-top: 2px">{{f.ui}}</div>
+</sc-raw-td>
+<sc-raw-td style="padding: 10px 6px"><span style="font-size: 10px; padding: 2px 6px; {{f.pill}}">{{f.phaseShort}}</span></sc-raw-td>
+<sc-raw-td style="padding: 10px 6px"><span style="display: flex; gap: 2px"><sc-for list="{{f.seg}}" as="g" hint-placeholder-count="8"><span style="flex: 1; height: 8px; background: {{g.bg}}; display: block"></span></sc-for></span></sc-raw-td>
+<sc-raw-td style="padding: 10px 6px; color: #d4d4d0">{{f.tasks}}</sc-raw-td>
+<sc-raw-td style="padding: 10px 14px 10px 6px; color: {{f.prc}}">{{f.pr}}</sc-raw-td>
+</sc-raw-tr>
+</sc-for>
+</sc-raw-tbody>
+</sc-raw-table>
+</div>
+</section>
 <section class="ns-context" aria-label="Usage &amp; Context Manager">
   <div class="ns-context-header"><b>Usage &amp; Context Manager</b><span>{{contextLabel}}</span></div>
   <div class="ns-context-body">
@@ -418,46 +441,27 @@ dialog input {min-width:0;flex:1;background:#080808;border:1px solid #3a3a38;col
 </sc-if>
 </section>
 
-<!-- BACKLOG + TASK GRAPH -->
-<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch">
+<!-- AGENTS + TASK GRAPH -->
+<div class="ns-agent-task">
+<aside class="ns-agents" aria-label="Agents">
+  <div class="ns-agents-header">
+    <b>Agents</b>
+    <span>{{agentSummary}}</span>
+  </div>
+  <div class="ns-agent-list">
+    <sc-for list="{{agents}}" as="a">
+      <article class="ns-agent-card" data-agent-state="{{a.status}}">
+        <div class="ns-agent-name">
+          <b>{{a.name}}</b>
+          <span>{{a.role}}</span>
+        </div>
+        <span class="ns-agent-badge">{{a.state}}</span>
+      </article>
+    </sc-for>
+  </div>
+</aside>
 
-<section style="flex: 1 1 520px; min-width: 0; border: 1px solid #262626">
-<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #262626; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em">
-<span style="font-weight: 700; font-size: 11px">backlog.md</span>
-<span style="color: #9a9a96">{{featureCount}} features · theo ưu tiên</span>
-</div>
-<div style="overflow-x: auto">
-<sc-raw-table style="width: 100%; min-width: 520px; border-collapse: collapse; font-size: 11px">
-<sc-raw-thead>
-<sc-raw-tr style="color: #9a9a96; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; text-align: left">
-<sc-raw-th style="padding: 8px 14px; font-weight: 500">#</sc-raw-th>
-<sc-raw-th style="padding: 8px 6px; font-weight: 500">feature</sc-raw-th>
-<sc-raw-th style="padding: 8px 6px; font-weight: 500">phase</sc-raw-th>
-<sc-raw-th style="padding: 8px 6px; font-weight: 500; width: 130px">tiến độ</sc-raw-th>
-<sc-raw-th style="padding: 8px 6px; font-weight: 500">tasks</sc-raw-th>
-<sc-raw-th style="padding: 8px 14px 8px 6px; font-weight: 500">PR</sc-raw-th>
-</sc-raw-tr>
-</sc-raw-thead>
-<sc-raw-tbody>
-<sc-for list="{{features}}" as="f" hint-placeholder-count="5">
-<sc-raw-tr sc-camel-on-click="{{f.pick}}" style="cursor: pointer; border-top: 1px solid #1c1c1c; background: {{f.bg}}">
-<sc-raw-td style="padding: 10px 14px; color: #9a9a96">{{f.n}}</sc-raw-td>
-<sc-raw-td style="padding: 10px 6px">
-<button type="button" sc-camel-on-click="{{f.pick}}" style="background: none; border: 0; padding: 0; color: {{f.ink}}; font-size: 11px; font-weight: 700; cursor: pointer; text-align: left">{{f.slug}}</button>
-<div style="color: #9a9a96; font-size: 9px; margin-top: 2px">{{f.ui}}</div>
-</sc-raw-td>
-<sc-raw-td style="padding: 10px 6px"><span style="font-size: 10px; padding: 2px 6px; {{f.pill}}">{{f.phaseShort}}</span></sc-raw-td>
-<sc-raw-td style="padding: 10px 6px"><span style="display: flex; gap: 2px"><sc-for list="{{f.seg}}" as="g" hint-placeholder-count="8"><span style="flex: 1; height: 8px; background: {{g.bg}}; display: block"></span></sc-for></span></sc-raw-td>
-<sc-raw-td style="padding: 10px 6px; color: #d4d4d0">{{f.tasks}}</sc-raw-td>
-<sc-raw-td style="padding: 10px 14px 10px 6px; color: {{f.prc}}">{{f.pr}}</sc-raw-td>
-</sc-raw-tr>
-</sc-for>
-</sc-raw-tbody>
-</sc-raw-table>
-</div>
-</section>
-
-<section style="flex: 1 1 560px; min-width: 0; border: 1px solid #262626; background: #0a0a0a; display: flex; flex-direction: column">
+<section aria-label="Task Graph" style="min-width: 0; border: 1px solid #262626; background: #0a0a0a; display: flex; flex-direction: column">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #262626; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em">
 <span><b style="font-size: 11px">task graph</b> <span style="color: #9a9a96">· {{feat.slug}}/tasks.md</span></span>
 <span style="color: #9a9a96">{{feat.taskSummary}}</span>
@@ -500,28 +504,6 @@ dialog input {min-width:0;flex:1;background:#080808;border:1px solid #3a3a38;col
 </section>
 </div>
 
-<!-- LOG + DECISIONS -->
-<div style="display: flex; flex-wrap: wrap; gap: 14px">
-<section style="flex: 999 1 560px; min-width: 0; border: 1px solid #262626; background: #0a0a0a">
-<div style="display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid #262626; font-size: 11px"><span><button class="repo-button" type="button" data-open-terminal aria-label="Mở terminal trong dashboard" title="Mở terminal trong dashboard" style="font-weight: 700">&gt;_ /sdlc:pm</button> <span data-terminal-status role="status"></span></span><button class="repo-button" data-close-terminal type="button" hidden>Đóng terminal</button></div>
-<div style="padding: 10px 12px">
-  <p data-terminal-hint style="color:#9a9a96; margin:0">Bấm /sdlc:pm để mở shell tại repo đang chọn.</p>
-  <div data-terminal-mount></div>
-</div>
-</section>
-
-<section style="flex: 1 1 380px; min-width: 0; border: 1px solid #262626; padding: 12px; display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; justify-content: space-between; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em"><span style="font-weight: 700; font-size: 11px">decisions.md</span><span style="color: #9a9a96">{{decisionCount}} mục · append only</span></div>
-<sc-for list="{{decisions}}" as="d" hint-placeholder-count="4">
-<div style="border-top: 1px solid #1c1c1c; padding-top: 8px; display: flex; flex-direction: column; gap: 3px; font-size: 10px">
-<span style="color: #9a9a96">{{d.date}} · bởi {{d.by}}</span>
-<span style="color: #e8e8e6; line-height: 1.4">{{d.q}}</span>
-<span style="color: {{accent}}">→ {{d.choice}}</span>
-</div>
-</sc-for>
-</section>
-</div>
-
 </div>
 </div>
-</template><script src="/dashboard.js" defer></script><script src="/xterm.js" defer></script><script src="/terminal.js" defer></script><script src="/runtime.js" defer></script></body></html>
+</template><script src="/dashboard.js" defer></script><script src="/runtime.js" defer></script></body></html>

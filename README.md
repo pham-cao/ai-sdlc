@@ -1,6 +1,6 @@
 # ai-sdlc
 
-GEM's Claude Code plugin marketplace for AI-assisted software delivery.
+GEM's plugin marketplace for AI-assisted software delivery with Claude Code and Codex.
 
 ## sdlc plugin
 
@@ -183,6 +183,43 @@ claude plugin details sdlc@gem-ai-sdlc   # lists the 13 agents, the pm skill, th
 
 Inside Claude Code, open `/plugin` and check that the Errors tab is empty. The old `/agents` wizard has been removed from Claude Code; to see what an agent can do, ask Claude to describe it, for example "what tools does sdlc:qa have?".
 
+## Install in Codex
+
+Install the plugin directly from GitHub with a Codex CLI that supports
+`codex plugin add`. The Codex package is on the `feat/sdlc-pm-plugin` branch.
+
+```bash
+codex plugin marketplace add pham-cao/ai-sdlc --ref feat/sdlc-pm-plugin
+codex plugin add sdlc@gem-ai-sdlc
+```
+
+Clone the same branch to install the native SDLC agent profiles into your
+project. The installer preserves existing profiles and reports conflicts.
+The checkout also contains the Night Shift dashboard.
+
+```bash
+git clone --branch feat/sdlc-pm-plugin https://github.com/pham-cao/ai-sdlc.git
+cd ai-sdlc
+python3 plugins/sdlc/codex/install-agents.py /absolute/path/to/project
+```
+
+For local development, register your checkout with
+`codex plugin marketplace add "$PWD"` instead of registering the GitHub
+source.
+
+Open Codex in the target repo, trust the workspace, and run
+`$sdlc-pm Build a room-booking app`. Invoke `$sdlc-pm` again to resume
+from `docs/project/status.yaml`. The workflow can delegate to built-in Codex
+agents if custom profiles are unavailable. Per-role activity in Night Shift
+requires the native profiles and trusted plugin hooks. In Codex, use
+`/hooks` to review and trust the SDLC hooks.
+
+Night Shift reads the same PM state, backlog and task graph on both hosts.
+For Codex it shows agent lifecycle activity and the latest main-thread model
+token counts when the host reports them. The Claude 5-hour and weekly bars
+remain unavailable for Codex projects. The Codex workflow uses native tools
+and does not install the Claude plugin's skill dependencies or Trello MCP.
+
 ## Update
 
 ```bash
@@ -248,7 +285,9 @@ When Trello is on, the board gets the lists `Backlog`, `To Do`, `Doing`, `QA`, `
 ```
 .claude-plugin/marketplace.json   the gem-ai-sdlc marketplace and pinned dependencies
 plugins/sdlc/
-  .claude-plugin/plugin.json      manifest, version and dependencies
+  .claude-plugin/plugin.json      Claude Code manifest and dependencies
+  .codex-plugin/plugin.json       Codex manifest
+  codex/                          Codex skill, templates and native agent profiles
   skills/pm/                      PM skill and status templates
   agents/                         the 13 agents
   hooks/                          Claude Code lifecycle hooks and usage capture
@@ -263,8 +302,8 @@ docs/superpowers/specs/           design document for this plugin
 ### Night Shift web dashboard
 
 Night Shift is a local PM dashboard for an SDLC project. It shows approval
-requests, progress counters, agents, usage, the feature pipeline, task
-dependencies, and the project decision log.
+requests, progress counters, agents, usage, the feature pipeline, and task
+dependencies.
 
 From the `ai-sdlc` checkout, start the dashboard and open
 `http://127.0.0.1:8765` in your browser.
@@ -281,9 +320,8 @@ cargo run --manifest-path plugins/sdlc/agent-tui/Cargo.toml -- --web
    Animated lines show dependencies around running tasks. The three marks
    under each task count recorded QA or review failures. At three failures,
    the PM marks the task as blocked.
-3. Click **>_ /sdlc:pm** to open an interactive terminal at the selected
-   repo. Start Claude Code there and run `/sdlc:pm`. Answer approval requests
-   in Claude Code.
+3. In a separate terminal, start Claude Code in the selected repo and run
+   `/sdlc:pm`. Answer approval requests in Claude Code.
 
 For live agent activity, start Claude Code in the selected project with a
 copy of `sdlc` that includes the `SubagentStart` and `SubagentStop` hooks.
@@ -294,8 +332,7 @@ claude --plugin-dir "$HOME/src/tools/ai-sdlc/plugins/sdlc"
 ```
 
 Running agents are highlighted in red. The browser checks for updates about
-every 650 ms. Closing the embedded terminal, switching repositories, or
-restarting the dashboard ends its shell session.
+every 650 ms.
 
 **Usage & Context Manager** shows context token counts from the latest
 recorded Claude Code response. It also shows the 5-hour and 7-day percentages

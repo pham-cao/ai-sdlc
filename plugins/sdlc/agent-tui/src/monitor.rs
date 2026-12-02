@@ -45,6 +45,7 @@ pub(crate) struct Monitor {
     current: String,
     project: String,
     phase: String,
+    runtime: String,
     state: String,
     waiting: String,
     features: Vec<Feature>,
@@ -71,6 +72,7 @@ fn parse(source: &str) -> Monitor {
                 match key {
                     "current_feature" => monitor.current = scalar(value),
                     "project" => monitor.project = scalar(value),
+                    "runtime" => monitor.runtime = scalar(value),
                     "phase" => monitor.phase = scalar(value),
                     "state" => monitor.state = scalar(value),
                     "waiting_for" => monitor.waiting = scalar(value),
@@ -163,6 +165,10 @@ fn scalar(value: &str) -> String {
 }
 
 impl Monitor {
+    pub(crate) fn uses_codex(&self) -> bool {
+        self.runtime == "codex"
+    }
+
     fn feature_index(&self, selected: Option<usize>) -> usize {
         selected
             .or_else(|| self.features.iter().position(|feature| feature.slug == self.current))

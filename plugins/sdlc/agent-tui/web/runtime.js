@@ -13,11 +13,6 @@ let directory;
 let snapshot = {};
 let lastPayload;
 let revision = 0;
-let terminalStatus = "";
-const terminal = new EmbeddedTerminal(status => {
-  terminalStatus = status;
-  updateTerminalButton();
-});
 const selection = { feature: null, task: Object.create(null) };
 
 function read(scope, expression) {
@@ -96,11 +91,7 @@ function render() {
     task(slug, id) { selection.task[slug] = id; render(); }
   });
   populate(template.content.childNodes, values, fragment);
-  const terminalFocused = terminal.surface.contains(focused);
-  fragment.querySelector("[data-terminal-mount]").append(terminal.surface);
   dashboard.replaceChildren(fragment);
-  if (terminalFocused) terminal.widget?.focus();
-  updateTerminalButton();
   dashboard.querySelectorAll(scrollRegions).forEach((node, index) => {
     const [left, top] = scroll[index] || [0, 0];
     node.scrollTo(left, top);
@@ -108,8 +99,8 @@ function render() {
   dashboard.querySelectorAll("button, tr[tabindex]")[focusKey]?.focus({preventScroll:true});
 }
 
-async function request(route, path, method = "GET") {
-  const response = await fetch(route + (path ? "?path=" + encodeURIComponent(path) : ""), { cache:"no-store", method });
+async function request(route, path) {
+  const response = await fetch(route + (path ? "?path=" + encodeURIComponent(path) : ""), { cache:"no-store" });
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Không đọc được dữ liệu local.");
   return data;
@@ -158,25 +149,7 @@ async function browse(path) {
   }
 }
 
-function updateTerminalButton() {
-  const button = dashboard.querySelector("[data-open-terminal]");
-  if (!button) return;
-  button.disabled = !snapshot.path;
-  dashboard.querySelector("[data-terminal-status]").textContent = terminalStatus;
-  dashboard.querySelector("[data-close-terminal]").hidden = terminal.surface.hidden;
-  dashboard.querySelector("[data-terminal-hint]").hidden = !terminal.surface.hidden;
-}
-
 dashboard.addEventListener("click", event => {
-  if (event.target.closest("[data-open-terminal]")) {
-    if (snapshot.path) terminal.open(snapshot.path);
-    return;
-  }
-  if (event.target.closest("[data-close-terminal]")) {
-    terminal.close();
-    dashboard.querySelector("[data-open-terminal]")?.focus();
-    return;
-  }
   if (!event.target.closest("[data-open-repos]")) return;
   picker.showModal();
   browse(repo || snapshot.path);
@@ -196,7 +169,6 @@ chooseRepo.addEventListener("click", async () => {
   try {
     const next = await request("/api/status", path);
     revision++;
-    if (snapshot.path !== next.path) terminal.close();
     repo = next.path;
     localStorage.setItem("sdlc-night-shift-repo", repo);
     snapshot = next;

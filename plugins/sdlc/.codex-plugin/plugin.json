@@ -1,0 +1,17 @@
+{
+  "name": "sdlc",
+  "version": "0.6.0",
+  "description": "Coordinate software delivery with Codex subagents and track progress in Night Shift.",
+  "author": { "name": "GEM" },
+  "license": "MIT",
+  "skills": "./codex/skills/",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "SDLC",
+    "shortDescription": "Software delivery with Codex subagents",
+    "longDescription": "Plan, approve, implement, test, and review features with specialized Codex agents and project state visible in Night Shift.",
+    "developerName": "GEM",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"]
+  }
+}

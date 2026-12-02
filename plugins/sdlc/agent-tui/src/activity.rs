@@ -6,18 +6,32 @@ use std::path::Path;
 pub(crate) struct Activity {
     roles: BTreeMap<String, (usize, usize)>,
     active_sessions: BTreeSet<String>,
+    models: BTreeMap<String, String>,
 }
 
 impl Activity {
     pub fn read(project: &Path) -> Self {
+        Self::read_for(project, None)
+    }
+
+    pub fn read_for(project: &Path, codex: Option<bool>) -> Self {
         let mut activity = Self::default();
         for session in entries(&project.join(".claude/sdlc-activity.local")) {
+            let is_codex = session.file_name().and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("codex-"));
+            if codex.is_some_and(|codex| codex != is_codex) {
+                continue;
+            }
             for path in entries(&session) {
                 if path.extension().and_then(|value| value.to_str()) != Some("state") {
                     continue;
                 }
                 let Ok(value) = fs::read_to_string(path) else { continue };
-                let Some((role, state)) = value.trim_end().split_once('\t') else { continue };
+                let mut fields = value.trim_end().split('\t');
+                let (Some(role), Some(state)) = (fields.next(), fields.next()) else { continue };
+                if let Some(model) = fields.next() {
+                    activity.models.insert(role.to_owned(), model.to_owned());
+                }
                 let counts = activity.roles.entry(role.to_owned()).or_default();
                 match state {
                     "running" => {
@@ -32,6 +46,10 @@ impl Activity {
             }
         }
         activity
+    }
+
+    pub fn model(&self, role: &str) -> Option<&str> {
+        self.models.get(role).map(String::as_str)
     }
 
     pub fn session_active(&self, id: &str) -> bool {

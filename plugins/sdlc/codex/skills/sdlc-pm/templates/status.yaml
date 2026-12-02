@@ -1,0 +1,8 @@
+project: ""
+idea: ""
+runtime: codex
+state: running
+waiting_for: ""
+phase: discovery
+current_feature: ""
+features: []

@@ -2,7 +2,6 @@ mod activity;
 mod context;
 mod monitor;
 mod screen;
-mod terminal;
 mod web;
 
 use std::env;

@@ -5,18 +5,18 @@ use std::time::{Duration, SystemTime};
 
 use crate::activity::Activity;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 const TAIL_BYTES: u64 = 512 * 1024;
 
-#[derive(Default, Serialize)]
+#[derive(Default, Deserialize, Serialize)]
 pub(crate) struct Context {
     session: String,
     usage: Option<Usage>,
 }
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 struct Usage {
     model: String,
     input: u64,
@@ -24,6 +24,13 @@ struct Usage {
     cache_read: u64,
     cache_write: u64,
     timestamp: String,
+}
+
+pub(crate) fn read_codex(project: &Path) -> Context {
+    File::open(project.join(".claude/sdlc-activity.local/codex-usage.json"))
+        .ok()
+        .and_then(|file| serde_json::from_reader(file.take(8192)).ok())
+        .unwrap_or_default()
 }
 
 pub(crate) fn read(project: &Path, activity: &Activity) -> Context {
