@@ -12,6 +12,11 @@
       "description": "PM orchestrator that runs a project from idea to pull request with BA, UI/UX Designer, Architect, Backend, Frontend, QA and Reviewer subagents."
     },
     {
+      "name": "night-shift",
+      "source": "./plugins/night-shift",
+      "description": "Night Shift: live SDLC dashboard pane (backlog, workflow, task graph, agents, usage) for Claude Code."
+    },
+    {
       "name": "frontend-design",
       "description": "Anthropic's frontend-design skill, listed here so sdlc can install it as a dependency.",
       "source": {
