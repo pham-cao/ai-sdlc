@@ -3,9 +3,9 @@ import type { Feature, Snap, Task } from '../types'
 // Palette of the Night Shift dashboard.
 const ACCENT = '#ff6a3d'
 const DONE = '#b26b50'
-const INK = '#e8e8e6'
-const MUTED = '#9a9a96'
-const LINE = '#3a3a38'
+const INK = undefined as string | undefined
+const MUTED = '#8a8a86'
+const LINE = '#8a8a86'
 
 export type Live = {
   agents: { type: string; description: string; status: string }[]

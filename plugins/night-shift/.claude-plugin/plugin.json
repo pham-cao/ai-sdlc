@@ -1,6 +1,6 @@
 {
   "name": "night-shift",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "description": "PM monitor pane for the sdlc plugin: pipeline, task graph, live agents and usage, read from docs/project in the working folder.",
   "types": "./types/index.d.ts"
