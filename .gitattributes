@@ -1,0 +1,2 @@
+# Hooks run under Bash on Linux, macOS and Windows (Git Bash); keep LF so Linux bash accepts them.
+*.sh text eol=lf

@@ -1,0 +1,105 @@
+{
+  "name": "sdlc-night-shift",
+  "displayName": "SDLC Night Shift",
+  "description": "PM dashboard for the sdlc Claude Code plugin: approvals, feature pipeline, task graph, agents and usage.",
+  "version": "0.1.0",
+  "publisher": "gem",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "workspaceContains:docs/project/status.yaml"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "sdlc",
+          "title": "SDLC",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "sdlc": [
+        {
+          "id": "sdlc.pm",
+          "name": "PM"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "sdlc.pm",
+        "contents": "Chưa có docs/project/status.yaml trong workspace.\n[Mở terminal /sdlc:pm](command:sdlc.openPmTerminal)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "sdlc.openDashboard",
+        "title": "Open Night Shift Dashboard",
+        "category": "SDLC",
+        "icon": "$(dashboard)"
+      },
+      {
+        "command": "sdlc.openPmTerminal",
+        "title": "Open PM Terminal",
+        "category": "SDLC",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "sdlc.openStatus",
+        "title": "Open status.yaml",
+        "category": "SDLC"
+      },
+      {
+        "command": "sdlc.refresh",
+        "title": "Refresh",
+        "category": "SDLC",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "sdlc.openDashboard",
+          "when": "view == sdlc.pm",
+          "group": "navigation@1"
+        },
+        {
+          "command": "sdlc.openPmTerminal",
+          "when": "view == sdlc.pm",
+          "group": "navigation@2"
+        },
+        {
+          "command": "sdlc.refresh",
+          "when": "view == sdlc.pm",
+          "group": "navigation@3"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/",
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.25.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^5.6.0"
+  }
+}

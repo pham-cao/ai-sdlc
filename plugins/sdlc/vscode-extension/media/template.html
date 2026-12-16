@@ -1,0 +1,241 @@
+<div style="min-height: 100vh; box-sizing: border-box; background: #080808; color: #e8e8e6; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; padding: 16px" data-canvas-width="1440" data-canvas-height="2300" data-document-role="page" data-label="sdlc · PM dashboard">
+<div style="width: 100%; display: flex; flex-direction: column; gap: 14px">
+
+<!-- TOP BAR -->
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #262626; padding: 10px 14px; letter-spacing: 0.08em; text-transform: uppercase; font-size: 11px">
+<div style="display: flex; flex-wrap: wrap; gap: 20px; color: #9a9a96">
+<span>repo <b style="color: #e8e8e6; font-weight: 500">{{repo}}</b></span>
+<span>phase <b style="color: #e8e8e6; font-weight: 500">{{phase}}</b></span>
+<span>feature <b style="color: #e8e8e6; font-weight: 500">{{current}}</b></span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.18em">
+<span class="ns-pulse" style="width: 8px; height: 8px; background: {{accent}}; display: inline-block"></span>
+<span>/SDLC:PM · DELIVERY</span>
+</div>
+<div style="display: flex; gap: 14px; align-items: center; color: #9a9a96">
+<span>state</span>
+<span style="border: 1px solid {{accent}}; color: {{accent}}; padding: 3px 8px; font-weight: 700">{{state}}</span>
+<span>{{updated}}</span>
+</div>
+</header>
+
+<section class="ns-overview" aria-label="Tổng quan dự án">
+<!-- WAITING FOR YOU + KPIs -->
+<section class="ns-waiting" style=" border: 1px solid {{accent}}; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em">
+<span style="font-weight: 700; color: {{accent}}">● chờ bạn · waiting_for</span>
+<span style="color: #9a9a96">{{waitingCount}}</span>
+</div>
+<sc-for list="{{asks}}" as="q" hint-placeholder-count="2">
+<div style="border-top: 1px solid #262626; padding-top: 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<span style="background: {{accent}}; color: #080808; font-size: 9px; font-weight: 700; padding: 2px 6px">{{q.kind}}</span>
+<span style="color: #9a9a96; font-size: 10px">{{q.where}}</span>
+</div>
+<span style="font-size: 13px; font-weight: 700; line-height: 1.4">{{q.title}}</span>
+<span style="color: #b4b4b0; font-size: 11px; line-height: 1.5">{{q.detail}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{q.opts}}" as="o" hint-placeholder-count="3">
+<button type="button" style="min-height: 34px; padding: 0 12px; font-size: 11px; cursor: pointer; {{o.style}}">{{o.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</section>
+
+<section class="ns-kpis" aria-label="Chỉ số dự án">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+<div style="border: 1px solid #262626; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<span style="color: #9a9a96; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em">{{k.label}}</span>
+<span style="font-size: 34px; font-weight: 700; line-height: 1; color: {{k.c}}">{{k.v}}</span>
+<span style="color: #9a9a96; font-size: 10px">{{k.sub}}</span>
+</div>
+</sc-for>
+</section>
+</section>
+
+<!-- BACKLOG + USAGE -->
+<section class="ns-agent-usage" aria-label="Backlog và usage">
+<section style="flex: 1 1 520px; min-width: 0; border: 1px solid #262626">
+<div style="display: flex; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid #262626; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em">
+<span style="font-weight: 700; font-size: 11px">backlog.md</span>
+<span style="color: #9a9a96">{{featureCount}} features · theo ưu tiên</span>
+</div>
+<div style="overflow-x: auto">
+<sc-raw-table style="width: 100%; min-width: 520px; border-collapse: collapse; font-size: 11px">
+<sc-raw-thead>
+<sc-raw-tr style="color: #9a9a96; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; text-align: left">
+<sc-raw-th style="padding: 8px 14px; font-weight: 500">#</sc-raw-th>
+<sc-raw-th style="padding: 8px 6px; font-weight: 500">feature</sc-raw-th>
+<sc-raw-th style="padding: 8px 6px; font-weight: 500">phase</sc-raw-th>
+<sc-raw-th style="padding: 8px 6px; font-weight: 500; width: 130px">tiến độ</sc-raw-th>
+<sc-raw-th style="padding: 8px 6px; font-weight: 500">tasks</sc-raw-th>
+<sc-raw-th style="padding: 8px 14px 8px 6px; font-weight: 500">PR</sc-raw-th>
+</sc-raw-tr>
+</sc-raw-thead>
+<sc-raw-tbody>
+<sc-for list="{{features}}" as="f" hint-placeholder-count="5">
+<sc-raw-tr sc-camel-on-click="{{f.pick}}" style="cursor: pointer; border-top: 1px solid #1c1c1c; background: {{f.bg}}">
+<sc-raw-td style="padding: 10px 14px; color: #9a9a96">{{f.n}}</sc-raw-td>
+<sc-raw-td style="padding: 10px 6px">
+<button type="button" sc-camel-on-click="{{f.pick}}" style="background: none; border: 0; padding: 0; color: {{f.ink}}; font-size: 11px; font-weight: 700; cursor: pointer; text-align: left">{{f.slug}}</button>
+<div style="color: #9a9a96; font-size: 9px; margin-top: 2px">{{f.ui}}</div>
+</sc-raw-td>
+<sc-raw-td style="padding: 10px 6px"><span style="font-size: 10px; padding: 2px 6px; {{f.pill}}">{{f.phaseShort}}</span></sc-raw-td>
+<sc-raw-td style="padding: 10px 6px"><span style="display: flex; gap: 2px"><sc-for list="{{f.seg}}" as="g" hint-placeholder-count="8"><span style="flex: 1; height: 8px; background: {{g.bg}}; display: block"></span></sc-for></span></sc-raw-td>
+<sc-raw-td style="padding: 10px 6px; color: #d4d4d0">{{f.tasks}}</sc-raw-td>
+<sc-raw-td style="padding: 10px 14px 10px 6px; color: {{f.prc}}">{{f.pr}}</sc-raw-td>
+</sc-raw-tr>
+</sc-for>
+</sc-raw-tbody>
+</sc-raw-table>
+</div>
+</section>
+<section class="ns-context" aria-label="Usage &amp; Context Manager">
+  <div class="ns-context-header"><b>Usage &amp; Context Manager</b><span>{{contextLabel}}</span></div>
+  <div class="ns-context-body">
+    <div class="ns-usage-windows">
+      <sc-for list="{{usageWindows}}" as="window">
+        <article class="ns-usage-window">
+          <header><b>{{window.label}}</b><strong>{{window.usage}}</strong></header>
+          <sc-if value="{{window.available}}">
+            <progress max="100" value="{{window.percent}}" aria-label="{{window.label}}"></progress>
+          </sc-if>
+          <span class="ns-context-meta">{{window.detail}}</span>
+        </article>
+      </sc-for>
+    </div>
+    <sc-if value="{{limitsUpdated}}"><span class="ns-context-meta">{{limitsUpdated}}</span></sc-if>
+    <span class="ns-context-meta">{{contextMeta}}</span>
+    <sc-if value="{{hasUsage}}">
+      <dl class="ns-context-stats">
+        <sc-for list="{{tokenStats}}" as="stat">
+          <div><dt>{{stat.label}}</dt><dd>{{stat.count}}</dd></div>
+        </sc-for>
+      </dl>
+    </sc-if>
+  </div>
+</section>
+</section>
+
+<!-- WORKFLOW PIPELINE -->
+<section style="border: 1px solid #262626; background: #0a0a0a">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #262626; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: baseline">
+<span style="font-weight: 700; font-size: 11px">quy trình</span>
+<span style="color: #9a9a96">feature</span>
+<span style="color: {{accent}}; font-weight: 700">{{feat.slug}}</span>
+<span style="color: #9a9a96">{{feat.phaseLabel}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; color: #9a9a96">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border: 1px solid {{completed}}; background:#1b110e; display: inline-block; box-sizing: border-box"></span>xong</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; background: {{accent}}; display: inline-block"></span>đang chạy</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border: 2px solid {{accent}}; display: inline-block; box-sizing: border-box"></span>chờ bạn</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="color: {{accent}}">◆</span>cổng duyệt</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border: 1px dashed #5a5a58; display: inline-block; box-sizing: border-box"></span>chưa tới</span>
+</div>
+</div>
+<div style="overflow-x: auto; padding: 8px 0">
+<div style="position: relative; width: 1344px; height: 360px; margin: 0 auto">
+<div aria-hidden="true" style="position: absolute; left: 680px; top: 198px; width: 488px; height: 150px; border: 1px dashed #3a3a38; box-sizing: border-box"></div>
+<span aria-hidden="true" style="position: absolute; left: 690px; top: 191px; background: #0a0a0a; padding: 0 6px; font-size: 9px; color: #9a9a96; letter-spacing: 0.1em; text-transform: uppercase">build · mỗi task theo depends_on</span>
+<svg sc-camel-view-box="0 0 1344 360" width="1344" height="360" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<defs>
+<marker id="ah-g" sc-camel-view-box="0 0 8 8" sc-camel-ref-x="7" sc-camel-ref-y="4" sc-camel-marker-width="7" sc-camel-marker-height="7" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="{{completed}}"></path></marker>
+<marker id="ah-a" sc-camel-view-box="0 0 8 8" sc-camel-ref-x="7" sc-camel-ref-y="4" sc-camel-marker-width="7" sc-camel-marker-height="7" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="{{accent}}"></path></marker>
+<marker id="ah-d" sc-camel-view-box="0 0 8 8" sc-camel-ref-x="7" sc-camel-ref-y="4" sc-camel-marker-width="7" sc-camel-marker-height="7" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#4a4a48"></path></marker>
+</defs>
+<sc-for list="{{pEdges}}" as="e" hint-placeholder-count="20">
+<path d="{{e.d}}" fill="none" stroke="{{e.stroke}}" stroke-width="1.3" stroke-dasharray="{{e.dash}}" marker-end="{{e.marker}}"></path>
+</sc-for>
+<sc-for list="{{pFlows}}" as="f" hint-placeholder-count="1">
+<path class="ns-flow ns-flow-{{f.state}}" d="{{f.d}}" fill="none" stroke="{{f.color}}" stroke-width="2.4" stroke-linecap="round"></path>
+</sc-for>
+</svg>
+<sc-for list="{{pLabels}}" as="l" hint-placeholder-count="6">
+<span style="position: absolute; left: {{l.x}}; top: {{l.y}}; transform: translate(-50%, -50%); background: #0a0a0a; padding: 0 5px; font-size: 9px; color: {{l.c}}; white-space: nowrap">{{l.text}}</span>
+</sc-for>
+<sc-for list="{{pNodes}}" as="s" hint-placeholder-count="16">
+<div data-pipeline-state="{{s.state}}" style="position: absolute; left: {{s.left}}; top: {{s.top}}; width: 128px; height: 64px; box-sizing: border-box; padding: 7px 9px; display: flex; flex-direction: column; justify-content: space-between; {{s.box}}">
+<span style="display: flex; justify-content: space-between; font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: {{s.sink}}"><span>{{s.tag}}</span><span style="color: {{s.gc}}">{{s.glyph}}</span></span>
+<span style="font-size: 11px; font-weight: 700; color: {{s.ink}}; text-decoration: {{s.strike}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.label}}</span>
+<span style="font-size: 9px; color: {{s.sink}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.who}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{feat.isBuild}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 14px; border-top: 1px solid #262626; font-size: 10px; color: #9a9a96">
+<span>đang ở vòng build: <b style="color: #e8e8e6">{{buildTask.id}}</b></span>
+<span>lần thử <span style="color: #e8e8e6">{{buildTask.attempts}}/3</span></span>
+<span>fail QA hoặc review 3 lần → blocked, PM hỏi bạn</span>
+</div>
+</sc-if>
+</section>
+
+<!-- AGENTS + TASK GRAPH -->
+<div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch">
+
+<aside class="ns-agents" style="flex: 1 1 520px; align-self: stretch" aria-label="Agents">
+  <div class="ns-agents-header">
+    <b>Agents</b>
+    <span>{{agentSummary}}</span>
+  </div>
+  <div class="ns-agent-list">
+    <sc-for list="{{agents}}" as="a">
+      <article class="ns-agent-card" data-agent-state="{{a.status}}">
+        <div class="ns-agent-name">
+          <b>{{a.name}}</b>
+          <span>{{a.role}}</span>
+        </div>
+        <span class="ns-agent-badge">{{a.state}}</span>
+      </article>
+    </sc-for>
+  </div>
+</aside>
+
+<section style="flex: 1 1 560px; min-width: 0; border: 1px solid #262626; background: #0a0a0a; display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #262626; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em">
+<span><b style="font-size: 11px">task graph</b> <span style="color: #9a9a96">· {{feat.slug}}/tasks.md</span></span>
+<span style="color: #9a9a96">{{feat.taskSummary}}</span>
+</div>
+<sc-if value="{{feat.hasTasks}}" hint-placeholder-val="{{ true }}">
+<div style="overflow-x: auto">
+<div style="position: relative; width: {{graphWidth}}px; height: {{graphHeight}}px; margin: 0 auto">
+<svg sc-camel-view-box="0 0 100 100" sc-camel-preserve-aspect-ratio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<sc-for list="{{tEdges}}" as="e" hint-placeholder-count="6">
+<path d="{{e.d}}" fill="none" stroke="{{e.stroke}}" stroke-width="1.2" stroke-dasharray="{{e.dash}}" vector-effect="non-scaling-stroke"></path>
+</sc-for>
+<sc-for list="{{tFlows}}" as="f" hint-placeholder-count="1">
+<path class="ns-task-flow ns-task-flow-{{f.state}}" d="{{f.d}}" fill="none" stroke="{{f.color}}" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</sc-for>
+</svg>
+<sc-for list="{{tNodes}}" as="n" hint-placeholder-count="7">
+<button type="button" sc-camel-on-click="{{n.pick}}" aria-label="{{n.aria}}" aria-pressed="{{n.selected}}" style="position: absolute; left: {{n.left}}; top: {{n.top}}; transform: translate(-50%, -50%); width: 150px; box-sizing: border-box; padding: 7px 9px; text-align: left; color: #e8e8e6; cursor: pointer; display: flex; flex-direction: column; gap: 4px; {{n.box}}">
+<span style="display: flex; justify-content: space-between; width: 100%; font-size: 9px; color: {{n.sink}}"><b style="color: {{n.ink}}; font-size: 11px">{{n.id}}</b><span>{{n.owner}} · {{n.state}}</span></span>
+<span style="font-size: 10px; color: {{n.ink}}; line-height: 1.3">{{n.title}}</span>
+<span style="display: flex; gap: 3px; align-items: center"><sc-for list="{{n.tries}}" as="t" hint-placeholder-count="3"><span style="width: 8px; height: 4px; background: {{t.bg}}; display: block"></span></sc-for><span style="font-size: 9px; color: {{n.sink}}; margin-left: 4px">{{n.bugs}}</span></span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="border-top: 1px solid #262626; padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 10px; color: #9a9a96">
+<span>chọn: <b style="color: #e8e8e6">{{task.id}} · {{task.title}}</b></span>
+<span>owner <span style="color: #e8e8e6">sdlc:{{task.owner}}</span></span>
+<span>depends_on <span style="color: #e8e8e6">{{task.deps}}</span></span>
+<span>attempts <span style="color: #e8e8e6">{{task.attempts}}/3</span></span>
+<span>bugs <span style="color: {{task.bugc}}">{{task.bugList}}</span></span>
+</div>
+</sc-if>
+<sc-if value="{{feat.noTasks}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #9a9a96; text-align: center; padding: 24px">
+<span style="font-size: 24px; color: #3a3a38">[ ]</span>
+<span>Chưa có tasks.md</span>
+<span style="font-size: 10px">Architect tạo tasks sau khi bạn duyệt requirements{{feat.uxNote}}.</span>
+</div>
+</sc-if>
+</section>
+</div>
+
+</div>
+</div>

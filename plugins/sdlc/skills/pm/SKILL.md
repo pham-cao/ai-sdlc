@@ -50,7 +50,7 @@ Repeat until all features are done or you need the user:
 - When all features are done: set `state: done` and give a final report.
 
 ### Feature wrap up
-After each feature's pull request is opened, archive it so status.yaml stays short: append one line to `docs/project/history.md` (slug, PR link, tasks done, bugs closed and open, date) and replace its entry in `features:` with `{slug, phase: done, pr}`. Then continue straight to the next feature; do not stop or ask the user to clear the session. Claude Code compacts the conversation automatically when it grows, and everything you need is in files.
+After each feature's pull request is opened, archive it so status.yaml stays short: append one line to `docs/project/history.md` (slug, PR link, tasks done, bugs closed and open, date) and replace its entry in `features:` with one line `{slug, phase: done, has_ui, pr}`, keeping its `has_ui` value. The task list stays in `specs/<slug>/tasks.md`. Then continue straight to the next feature; do not stop or ask the user to clear the session. Claude Code compacts the conversation automatically when it grows, and everything you need is in files.
 - While `state: running`, a Stop hook will push you to continue.
 - If you see a note that the conversation was compacted, invoke this skill again and re-read status.yaml before acting; do not trust the summary for state. That is expected: pick the next item.
 
