@@ -114,7 +114,7 @@ function Card({ ui, task, width }: { ui: Ui; task: Task; width: number }) {
   )
 }
 
-export function Dashboard({ ui, snap, live, columns }: { ui: Ui; snap: Snap; live: Live; columns: number }) {
+export function Dashboard({ ui, snap, live, columns, compact }: { ui: Ui; snap: Snap; live: Live; columns: number; compact?: boolean }) {
   const { Box, Text } = ui
   const feature: Feature | undefined = snap.features.find(f => f.slug === snap.current) ?? snap.features[snap.features.length - 1]
   const waiting = snap.state === 'waiting_user'
@@ -122,6 +122,20 @@ export function Dashboard({ ui, snap, live, columns }: { ui: Ui; snap: Snap; liv
   const count = (s: string) => tasks.filter(t => t.state === s).length
   const done = count('done')
   const running = live.agents.length
+
+  if (compact) {
+    return (
+      <Box flexDirection="column">
+        <Text bold color={ACCENT}>
+          {snap.current || snap.project || "Night Shift"} · {snap.phase || "—"}
+        </Text>
+        <Text color={INK}>
+          tasks {done}/{tasks.length} · agents {running}
+          {waiting ? " · CHỜ BẠN" : ""}
+        </Text>
+      </Box>
+    )
+  }
 
   const wide = columns >= 100
   const tile = Math.floor((columns - 2) / (wide ? 6 : 3)) - 1

@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Snap } from '../types'
+import { DesktopDashboard, bandSvg } from './desktop'
 import { Dashboard, type Live } from './view'
 import { backlogHasUi, emptySnap, parseStatus, parseTasksMarkdown } from './status'
 
@@ -54,9 +55,10 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'night-shift' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'Night Shift' })
-    return { text: 'Night Shift pane opened.' }
+  on('command.run', { command: 'night-shift' }, async ($, e) => {
+    const r = await $.ui.open({ id: PANE, title: 'Night Shift' })
+    const via = JSON.stringify((e as { presentation?: unknown }).presentation ?? null)
+    return { text: r.isPlaced ? `Night Shift pane opened (presentation ${via}).` : `Night Shift pane not placed: ${r.reason}` }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
@@ -70,7 +72,49 @@ export const register: Register = on => {
         </Box>
       )
     }
-    return <Dashboard ui={{ Box, Text }} snap={snap} live={live} columns={e.props.bodyColumns} />
+    const ui = $.ui.resolve(e)
+    if (e.surface !== 'terminal' && 'Svg' in ui && e.props.placement !== 'widget')
+      return <DesktopDashboard ui={ui} snap={snap} live={live} columns={e.props.bodyColumns || 60} />
+    return <Dashboard ui={{ Box, Text }} snap={snap} live={live} columns={e.props.bodyColumns || 80} compact={e.props.placement === 'widget'} />
+  })
+  // One row above the prompt: the feature, its task progress and a button for the pane.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const snap = await read($, snapshot)
+    if (!snap.found || e.props.hasSurvey) return next(e)
+    const drawn = await Promise.resolve(next(e)).catch(() => null)
+    const below = drawn && typeof drawn === 'object' && (drawn as { type?: string }).type !== 'engine' ? drawn : null
+    const ui = $.ui.resolve(e)
+    const { Box, Text, Button } = ui
+    const open = <Button key="ns-open" label={`×${live.agents.length}`} plain onPress={() => void $.ui.open({ id: PANE, title: 'Night Shift' })} />
+    const feature = snap.features.find(f => f.slug === snap.current) ?? snap.features[snap.features.length - 1]
+    const tasks = feature?.tasks ?? []
+    const done = tasks.filter(x => x.state === 'done').length
+    if (e.surface !== 'terminal' && 'Svg' in ui) {
+      const { Svg } = ui
+      const W = Math.max(180, Math.min(1600, (e.props.bodyColumns || 100) * 8 - 64))
+      return (
+        <Box flexDirection="column">
+          <Box flexDirection="row" alignItems="center" gap={1}>
+            <Svg source={bandSvg(W, snap)} alt={`${feature?.slug ?? snap.project}: ${snap.phase}, ${done}/${tasks.length}`} width={W} height={22} />
+            {open}
+          </Box>
+          {below}
+        </Box>
+      )
+    }
+    const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0
+    const bar = `${'█'.repeat(Math.round(pct / 10))}${'░'.repeat(10 - Math.round(pct / 10))}`
+    return (
+      <Box flexDirection="column">
+        <Box flexDirection="row" gap={2}>
+          <Text color="#ff6a3d">● {feature?.slug ?? snap.project}</Text>
+          <Text color="#ff6a3d">{bar}</Text>
+          <Text bold>{snap.phase} · {done}/{tasks.length}</Text>
+          {open}
+        </Box>
+        {below}
+      </Box>
+    )
   })
 }
 
